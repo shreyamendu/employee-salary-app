@@ -45,24 +45,36 @@ pipeline {
  
         stage('JUnit Testing') {
  
-            steps {
+    steps {
  
-                echo 'Executing JUnit test cases'
+        echo 'Executing JUnit test cases'
  
-                sh 'mvn test'
+        sh 'mvn clean test'
  
-            }
+        echo 'Checking JUnit report directory'
  
-            post {
+        sh '''
+            echo "Current directory:"
+            pwd
  
-                always {
+            echo "JUnit report files:"
+            find . -name "TEST-*.xml" -print
+        '''
  
-                    junit 'target/surefire-reports/*.xml'
+    }
  
-                }
-            }
+    post {
+ 
+        always {
+ 
+            junit(
+                testResults: '**/target/surefire-reports/TEST-*.xml',
+                allowEmptyResults: false
+            )
+ 
         }
- 
+    }
+}
  
         // ==========================================
         // STAGE 4: JACOCO CODE COVERAGE
