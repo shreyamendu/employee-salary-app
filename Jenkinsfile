@@ -1,3 +1,4 @@
+```groovy
 pipeline {
     agent any
 
@@ -38,7 +39,10 @@ pipeline {
             }
             post {
                 always {
-                    junit(testResults: '**/target/surefire-reports/TEST-*.xml', allowEmptyResults: false)
+                    junit(
+                        testResults: '**/target/surefire-reports/TEST-*.xml',
+                        allowEmptyResults: false
+                    )
                 }
             }
         }
@@ -59,14 +63,17 @@ pipeline {
                     sh '''
                         set -eu
                         echo "Configured SonarQube URL: ${SONAR_HOST_URL:-not-set}"
+
                         if [ -z "${SONAR_AUTH_TOKEN:-}" ]; then
-                            echo 'ERROR: SonarQube Cloud token is missing from SonarQubeServer configuration'
+                            echo 'ERROR: SonarQube Cloud token is missing'
                             exit 1
                         fi
+
                         if [ -z "${SONAR_ORGANIZATION:-}" ]; then
                             echo 'ERROR: SONAR_ORGANIZATION is missing'
                             exit 1
                         fi
+
                         mvn sonar:sonar \
                           -Dsonar.host.url=https://sonarcloud.io \
                           -Dsonar.token="$SONAR_AUTH_TOKEN" \
@@ -99,10 +106,15 @@ pipeline {
         stage('JFrog Upload') {
             steps {
                 echo 'Checking JFrog connectivity'
+
                 jf 'rt ping'
+
                 echo 'Uploading JAR to JFrog Artifactory'
-                jf 'rt u "target/*.jar" "java-ci-local/employee-salary-app/"'
+
+                jf 'rt u "target/*.jar" "libs-snapshot-local/employee-salary-app/"'
+
                 echo 'Publishing JFrog build information'
+
                 jf 'rt build-publish'
             }
         }
@@ -114,15 +126,22 @@ pipeline {
             echo 'CI PIPELINE COMPLETED SUCCESSFULLY'
             echo '===================================='
         }
+
         failure {
             echo '===================================='
             echo 'CI PIPELINE FAILED'
             echo 'CHECK JENKINS CONSOLE OUTPUT'
             echo '===================================='
         }
+
         always {
-            archiveArtifacts(artifacts: 'target/*.jar', allowEmptyArchive: true, fingerprint: true)
+            archiveArtifacts(
+                artifacts: 'target/*.jar',
+                allowEmptyArchive: true,
+                fingerprint: true
+            )
             echo 'Pipeline execution completed'
         }
     }
 }
+```
