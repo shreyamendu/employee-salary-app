@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        jfrog 'jfrog-cli'
+    }
+
     environment {
         SONAR_ORGANIZATION = 'shreyamendu'
     }
@@ -56,11 +60,11 @@ pipeline {
                         set -eu
                         echo "Configured SonarQube URL: ${SONAR_HOST_URL:-not-set}"
                         if [ -z "${SONAR_AUTH_TOKEN:-}" ]; then
-                            echo 'ERROR: SonarQube Cloud token is missing from Jenkins SonarQubeServer configuration'
+                            echo 'ERROR: SonarQube Cloud token is missing from SonarQubeServer configuration'
                             exit 1
                         fi
                         if [ -z "${SONAR_ORGANIZATION:-}" ]; then
-                            echo 'ERROR: Set SONAR_ORGANIZATION to your SonarQube Cloud organization key in Jenkins job environment'
+                            echo 'ERROR: SONAR_ORGANIZATION is missing'
                             exit 1
                         fi
                         mvn sonar:sonar \
@@ -95,11 +99,11 @@ pipeline {
         stage('JFrog Upload') {
             steps {
                 echo 'Checking JFrog connectivity'
-                sh 'jf rt ping'
+                jf 'rt ping'
                 echo 'Uploading JAR to JFrog Artifactory'
-                sh 'jf rt u "target/*.jar" "java-ci-local/employee-salary-app/"'
+                jf 'rt u "target/*.jar" "java-ci-local/employee-salary-app/"'
                 echo 'Publishing JFrog build information'
-                sh 'jf rt build-publish'
+                jf 'rt build-publish'
             }
         }
     }
