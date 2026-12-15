@@ -31,7 +31,7 @@
         </project.build.sourceEncoding>
  
         <!-- SONARQUBE CLOUD URL -->
-        <sonar.host.url>https://sonarcloud.io/project/overview?id=shreyamendu_employee-salary-app</sonar.host.url>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
  
         <!-- REPLACE WITH YOUR ACTUAL SONAR PROJECT KEY -->
         <sonar.projectKey>shreyamendu_employee-salary-app</sonar.projectKey>
