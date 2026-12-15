@@ -1,37 +1,25 @@
+
 package com.company.payroll;
- 
+
 public class SalaryCalculator {
- 
-    public double calculateNetSalary(
-            double basicSalary,
-            double bonus,
-            double deduction) {
- 
-        if (basicSalary < 0) {
+
+    public double calculateSalary(double basic, double hra, double bonus) {
+
+        if (basic < 0 || hra < 0 || bonus < 0) {
             throw new IllegalArgumentException(
-                "Basic salary cannot be negative");
+                    "Salary components cannot be negative");
         }
- 
-        if (bonus < 0 || deduction < 0) {
-            throw new IllegalArgumentException(
-                "Bonus and deduction cannot be negative");
-        }
- 
-        double netSalary =
-                basicSalary + bonus - deduction;
- 
-        return netSalary;
+
+        return basic + hra + bonus;
     }
- 
-    public double calculateAnnualSalary(
-            double monthlySalary) {
- 
+
+    public double calculateAnnualSalary(double monthlySalary) {
+
         if (monthlySalary < 0) {
             throw new IllegalArgumentException(
-                "Monthly salary cannot be negative");
+                    "Monthly salary cannot be negative");
         }
- 
+
         return monthlySalary * 12;
     }
 }
- 
