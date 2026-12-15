@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        SONAR_ORGANIZATION = 'shreyamendu'
+    }
+
     stages {
         stage('Git Checkout') {
             steps {
